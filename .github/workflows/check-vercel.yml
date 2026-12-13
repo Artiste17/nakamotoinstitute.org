@@ -1,0 +1,33 @@
+name: Check Vercel access
+
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read Vercel project
+        shell: bash
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+        run: |
+          : "${VERCEL_TOKEN:?Missing VERCEL_TOKEN secret}"
+          : "${VERCEL_PROJECT_ID:?Missing VERCEL_PROJECT_ID variable}"
+
+          query=()
+          if [[ -n "$VERCEL_TEAM_ID" ]]; then
+            query=(--data-urlencode "teamId=$VERCEL_TEAM_ID")
+          fi
+
+          status=$(curl --silent --show-error --max-time 20 \
+            --output /dev/null --write-out '%{http_code}' \
+            --get "${query[@]}" \
+            --header "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID")
+
+          echo "Vercel HTTP status: $status"
+          [[ "$status" == 200 ]]

@@ -6,6 +6,8 @@ permissions: {}
 
 jobs:
   check:
+    # Opt in only after configuring a Vercel project for this repository.
+    if: ${{ vars.VERCEL_CHECK_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: Read Vercel project

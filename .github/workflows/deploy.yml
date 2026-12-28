@@ -1,8 +1,8 @@
 name: Deploy
 
 on:
-  push:
-    branches: [master]
+  # This fork has no configured production deployment; run only when explicitly requested.
+  workflow_dispatch:
 
 jobs:
   wait-for-ci:
